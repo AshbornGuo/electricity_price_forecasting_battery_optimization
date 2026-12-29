@@ -1,0 +1,5 @@
+# API token
+.env
+# model sums up 10G, too large to upload
+results/final_testing/models/*.pkl
+results/final_testing/models/*.joblib

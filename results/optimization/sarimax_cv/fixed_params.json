@@ -1,0 +1,14 @@
+{
+    "trend": "c",
+    "enforce_stationarity": true,
+    "enforce_invertibility": true,
+    "maxiter": 100,
+    "exog_columns": [
+        "load_forecast",
+        "solar_forecast",
+        "wind_offshore_forecast",
+        "wind_onshore_forecast"
+    ],
+    "imputation_strategy": "median",
+    "scaling": "StandardScaler"
+}

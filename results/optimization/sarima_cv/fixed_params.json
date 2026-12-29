@@ -1,0 +1,6 @@
+{
+    "trend": "c",
+    "enforce_stationarity": true,
+    "enforce_invertibility": true,
+    "maxiter": 100
+}
