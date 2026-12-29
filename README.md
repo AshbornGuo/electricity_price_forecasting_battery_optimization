@@ -1,165 +1,107 @@
-![License](https://img.shields.io/badge/license-MIT-blue.svg)
-![Python](https://img.shields.io/badge/python-3.11-blue.svg)
-# REMBBenchmark
+# Electricity Price Forecasting and Battery Optimization
 
-REMBbenchmark is an open-source benchmark suite for evaluating and comparing optimisation algorithms on real-life expensive multi-objective black-box optimisation problems. The benchmark suit contains:
+This project combines electricity price forecasting and optimization to
+evaluate a battery energy storage trading strategy in the Netherlands.
 
-- three benchmark problems including a continuous simulation-based problem `LayeredBeam`, a mixed discrete and continuous architecture optimisation problem `Turbofan`, and a high-dimensional surrogate-based problem `Mazda`.
+It uses historical day-ahead electricity prices, load forecasts, and wind
+and solar forecasts from the ENTSO-E Transparency Platform.
 
-  | Problem | Obj. | Var. | Constr. | Type |
-  |---------|------|------:|---------:|------|
-  | LayeredBeam | 2 | 10 | 0 | Continuous |
-  | Turbofan | 3 | 41 | 15 | Mixed |
-  | Mazda | 2 | 222 | 54 | Discrete |
+## Project Workflow
 
-- several optimisation algorithms including surrogate-based optimisation methods(qLogNEHVI, qLogNParEGO, MESMO), evolutionary algorithms(NSGA-II, MOEA/D, SMS-EMOA), a hybrid method (EGBO) and a baseline (Random search).
+1. **Data preparation**  
+   Collect, clean, merge, and analyze electricity market data.
 
-  | Category | Algorithm | Framework |
-  |----------|-----------|------------|
-  | SBO | qLogNEHVI | BoTorch |
-  | SBO | qLogNParEGO | BoTorch |
-  | SBO | MESMO | BoTorch |
-  | EA | NSGA-II | pymoo |
-  | EA | SMS-EMOA | pymoo |
-  | EA | MOEA/D | pymoo |
-  | Hybrid | EGBO | BoTorch |
-  | Baseline | Random Search | - |
+2. **Feature engineering**  
+   Create time, lagged price, rolling statistic, and supply-demand features.
 
-- experement results, which benchmark above algorithms on these three bechmark problems.  
+3. **Price forecasting**  
+   Compare baseline, machine learning, and statistical models. Optimize
+   selected models using time-series cross-validation.
 
-## Related academic work
+4. **Battery optimization**  
+   Use predicted electricity prices to optimize daily battery charging and
+   discharging decisions.
 
-This repository accompanies the extended abstract:
+5. **Backtesting**  
+   Evaluate the decisions using actual electricity prices and compare their
+   profitability with a perfect foresight benchmark.
 
-> **Benchmarking Surrogate-Based Optimisation, Evolutionary, and Hybrid Algorithms on Real-Life Expensive Multi-Objective Black-Box Problems**  
-> Jialiang Guo  
-> [Accepted at **BNAIC/BeNeLearn 2026**](https://openreview.net/profile?id=%7EJialiang_Guo6).
+## Forecasting Models
 
-> [Selected for a presentation at the **Bayesian Optimisation Workshop**](https://sasan-amini.github.io/BOW26/).
+The project evaluates:
 
-## Repository structure
+- **Baselines:** Daily Naive and Weekly Naive
+- **Machine learning:** Linear Regression, Random Forest, XGBoost, and LightGBM
+- **Statistical models:** SARIMA and SARIMAX
 
-- `problem_sets`  
-  Contains the three benchmark problems collected and integrated from external benchmark suites.
+Data is split chronologically:
 
-- `results`  
-  Stores experimental results grouped by benchmark problem, with each problem directory containing the outputs of different algorithms.
+- **2022–2023:** Training
+- **2024:** Validation
+- **2025:** Final testing
 
-- `suite`  
-  Contains the implementation of optimisation algorithms organised by benchmark problem. Each benchmark problem directory includes the execution scripts and analysis scripts for different algorithms.
+For final testing, the training and validation data are combined to train
+the models, which are then evaluated on the 2025 test set.
+
+## Battery Optimization
+
+The battery model determines when to charge and discharge to maximize
+electricity trading profit, considering battery operating constraints and
+degradation costs.
+
+The annual backtest uses predicted prices to make daily decisions and actual
+prices to calculate realized profit. A perfect foresight benchmark uses actual
+prices to calculate the best result under the same model assumptions.
+
+## Project Structure
+
+```text
+power/
+├── data/
+│   ├── raw/                    # Original data
+│   ├── processed/              # Cleaned data and engineered features
+│   └── split/                  # Training, validation, and test datasets
+├── results/                    # Analysis, model, and backtesting results
+├── scr/
+│   ├── model_training/         # Model tuning, final training, and testing
+│   ├── optimizer/              # Battery optimization model
+│   ├── data_collection.py      # Download data from ENTSO-E
+│   ├── covert_min_hour.py      # Convert 15-minute prices to hourly prices
+│   ├── data_merging.py         # Combine monthly files
+│   ├── data_processing.py      # Process and merge the datasets
+│   ├── data_analysis.py        # Explore and visualize historical data
+│   ├── feature_engineering.py  # Create forecasting features
+│   ├── data_splitting.py       # Split data by year
+│   ├── battery_annual_backtesting.py
+│   ├── battery_backtesting_analysis.py
+│   └── main.py
+├── .gitignore
+├── requirement.txt
+└── README.md
+```
 
 ## Installation
 
-### 1. Clone the repository
+Install the required Python packages:
 
 ```bash
-git clone https://github.com/AshbornGuo/REMBbenchmark.git
-cd REMBenchmark
+pip install -r requirement.txt
 ```
 
-### 2. Create environment
+To download data from ENTSO-E, create a `.env` file in the project root:
 
-```bash
-conda create -n rembenchmark python=3.11
-conda activate rembenchmark
+```text
+ENTSOE_API_KEY=your_api_key_here
 ```
 
-### 3. Install dependencies
+The battery optimization module uses Gurobi and requires a suitable Gurobi
+license.
 
-```bash
-pip install -r requirements.txt
-```
+## Results
 
-### 4. Mazda benchmark setup
-- To use the Mazda CdMOBP benchmark, please obtain the original benchmark package from: https://ladse.eng.isas.jaxa.jp/benchmark/
+The project saves forecasting performance, battery dispatch decisions,
+backtesting metrics, and visualizations in the `results/` folder.
 
-The original package contains:
-
-- Mazda_CdMOBP/Info_Mazda_CdMOBP.xlsx
-- Mazda_CdMOBP/Info_test.xlsx
-- Mazda_CdMOBP/Mazda_CdMOBP/bin/Win64/mazda_mop.exe
-
-After downloading the benchmark, copy these files into the locations specified in `problem_sets/mazda_interface`.
-
-This repository does not redistribute any files from the original Mazda CdMOBP benchmark package.
-
-### 5. LayeredBeam benchmark setup
-- To use the LayeredBeam benchmark from MECHBench, please download [OpenRadioss](https://openradioss.org/) from the official website and extract it to a suitable local directory on your machine. Then update the OpenRadioss installation path in the corresponding script (e.g. `LB_RandomSearch.py`):
-
-```python
-orss_main_path = "/your/path/to/OpenRadioss/"
-```
-
-## How to use this suite
-
-### 1. Quick Start
-
-Run the qLogNParEGO algorithm on the Turbofan benchmark:
-
-```bash
-cd suite/experiments/TurbofanArch
-python TurbofanArch_ParEGO.py
-```
-
-The generated results will be stored in the corresponding results directory.
-
-### 2. Explore Benchmark Results
-
-- Experimental results are available in the `results` directory. For example, the results generated by `NSGA-II` on the `Mazda` benchmark problem can be found in: `results/mazda/NSGA2`
-
-
-### 3. Reproduce Existing Experiments
-
-- Each benchmark directory in `suite` contains the implementations of the optimisation algorithms used in the benchmark study. For example, to reproduce the qLogNParEGO results on the Turbofan benchmark:
-
-```bash
-cd suite/experiments/TurbofanArch
-python TurbofanArch_EGBO.py
-```
-
-### 4. Benchmark Your Own Algorithms
-- The benchmark problems are provided in the `problem_sets` directory. Users may implement their own optimisation algorithms and evaluate them on the provided benchmark problems (LayeredBeam, Turbofan, and Mazda).
-
-
-### 5. Adapt the Framework to New Problems
-
-- The framework can be extended to incorporate additional optimisation benchmark problems. The existing code structure may serve as a template for integrating new benchmark problems and evaluating optimisation algorithms in a consistent manner.
-
-
-## License
-
-This repository is released under the MIT License.
-
-Third-party benchmark suites included in `problem_sets` are distributed under
-their original licenses.
-## Third-party benchmark problems
-
-This repository integrates several existing benchmark problem suites:
-
-- **SBArchOpt**  
-  Licensed under the MIT License.  
-  Copyright (c) Jasper Bussemaker.
-
-- **MECHBench**  
-  Licensed under the MIT License.  
-  Copyright (c) Elena Raponi.
-
-- **Mazda CdMOBP benchmark**  
-  The Mazda CdMOBP benchmark is not redistributed in this repository.
-  Users must obtain the original benchmark from:
-  https://ladse.eng.isas.jaxa.jp/benchmark/
-
-All third-party licenses are preserved in their respective directories.
-
-
-## Acknowledgements
-
-This benchmark suite incorporates and extends several existing benchmark problems and open-source software projects. We gratefully acknowledge the developers and maintainers of the following resources:
-
-- [MECHBench](https://github.com/BayesOptApp/MECHBench) 
-- [SBArchOpt](https://sbarchopt.readthedocs.io/)
-- [Mazda CdMOBP Benchmark](https://ladse.eng.isas.jaxa.jp/benchmark/)
-- [pymoo](https://pymoo.org/)
-- [Botorch](https://botorch.org/)
-- [EGBO](https://github.com/Kedar-Materials-by-Design-Lab/Constrained-Multi-Objective-Optimization-for-Materials-Discovery)
-- [OpenRadioss](https://openradioss.org/)
+Forecasting models are evaluated using MAE, RMSE, and R². Battery performance
+is evaluated using metrics such as realized profit, opportunity loss, and
+profit capture ratio.
