@@ -1,5 +1,34 @@
-# API token
+# # API token
+# .env
+# # model sums up 10G, too large to upload
+# results/final_testing/models/*.pkl
+# results/final_testing/models/*.joblib
+
+
+# API keys and credentials
 .env
-# model sums up 10G, too large to upload
-results/final_testing/models/*.pkl
-results/final_testing/models/*.joblib
+.env.*
+!.env.example
+*.lic
+.streamlit/secrets.toml
+
+# Trained model files
+results/final_testing/models/
+
+# Python cache
+__pycache__/
+*.pyc
+*.pyo
+
+# Virtual environments
+.venv/
+venv/
+
+# IDE configuration
+.vscode/
+
+# Logs
+*.log
+
+# Jupyter Notebook checkpoints
+.ipynb_checkpoints/
