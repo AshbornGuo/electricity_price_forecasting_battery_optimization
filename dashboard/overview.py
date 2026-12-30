@@ -137,7 +137,7 @@ st.graphviz_chart(
         A [label="Data Collection\\nENTSO-E"];
         B [label="Data Processing\\nFeature Engineering"];
         C [label="Price Forecasting\\nML & Statistical Models"];
-        D [label="Battery Optimization\\nMILP & Gurobi"];
+        D [label="Battery Optimization\\nMILP & HiGHS"];
         E [label="Trading Backtesting\\nPerformance Analysis"];
 
         A -> B -> C -> D -> E;
@@ -257,6 +257,6 @@ st.markdown(
     """
     `Python` · `Pandas` · `NumPy` · `Scikit-learn` ·
     `XGBoost` · `LightGBM` · `Statsmodels` ·
-    `Optuna` · `Gurobi` · `Streamlit` · `Plotly`
+    `Optuna` · `HiGHS` · `Streamlit` · `Gurobi` · `Plotly`
     """
 )

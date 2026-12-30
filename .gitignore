@@ -32,3 +32,8 @@ venv/
 
 # Jupyter Notebook checkpoints
 .ipynb_checkpoints/
+
+
+# Personal profile files
+assets/profile.jpg
+assets/Jialiang_Guo_CV.pdf

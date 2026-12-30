@@ -45,8 +45,11 @@ def apply_custom_styles():
             background-color: #FFFFFF;
             border: 1px solid #E2E8F0;
             border-radius: 12px;
-            padding: 18px;
-            min-height: 115px;
+            padding: 16px;
+            height: 130px !important;
+            min-height: 130px !important;
+            max-height: 130px !important;
+            box-sizing: border-box;
             box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
         }
 

@@ -18,7 +18,8 @@ import numpy as np
 import plotly.graph_objects as go
 from plotly.subplots import make_subplots
 
-from scr.optimizer.battery_optimization import optimize_battery
+# from scr.optimizer.battery_optimization import optimize_battery
+from scr.optimizer.battery_optimization_highs import optimize_battery
 
 
 # Project paths
@@ -60,7 +61,7 @@ models = [
 st.title("Battery Dispatch Optimization")
 
 st.caption(
-    "Predict-then-Optimize | MILP | Gurobi"
+    "Predict-then-Optimize | MILP | HiGHS"
 )
 
 st.markdown(
@@ -714,7 +715,7 @@ with st.expander("Mathematical Formulation"):
 
     st.markdown(
         """
-        **Solver:** Gurobi
+        **Solver:** HiGHS
 
         **Optimization approach:** Deterministic
         forecast-based optimization.

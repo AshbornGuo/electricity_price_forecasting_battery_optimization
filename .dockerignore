@@ -34,3 +34,7 @@
 # Performance analysis
 !results/battery_backtesting/analysis/
 !results/battery_backtesting/analysis/annual_performance.csv
+
+!assets/
+!assets/profile.jpg
+!assets/Jialiang_Guo_CV.pdf

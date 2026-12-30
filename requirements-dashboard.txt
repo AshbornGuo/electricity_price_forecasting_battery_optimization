@@ -2,5 +2,5 @@ streamlit==1.69.0
 pandas==3.1.0
 numpy==2.5.5
 plotly==7.3.0
-gurobipy==14.0.0
 graphviz==0.21
+highspy==1.16.1

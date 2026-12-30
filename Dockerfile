@@ -19,7 +19,7 @@ COPY dashboard/ dashboard/
 COPY .streamlit/ .streamlit/
 
 # Copy battery optimization module
-COPY scr/optimizer/battery_optimization.py scr/optimizer/
+COPY scr/optimizer/battery_optimization_highs.py scr/optimizer/
 
 # Copy forecasting results
 COPY results/final_testing/test_results.csv results/final_testing/
@@ -31,6 +31,8 @@ COPY results/battery_backtesting/annual/daily_profit.csv results/battery_backtes
 
 # Copy performance analysis results
 COPY results/battery_backtesting/analysis/annual_performance.csv results/battery_backtesting/analysis/
+
+COPY assets/ assets/
 
 # Expose Streamlit port
 EXPOSE 8501

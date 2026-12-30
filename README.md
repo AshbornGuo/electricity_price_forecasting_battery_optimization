@@ -94,8 +94,9 @@ To download data from ENTSO-E, create a `.env` file in the project root:
 ENTSOE_API_KEY=your_api_key_here
 ```
 
-The battery optimization module uses Gurobi and requires a suitable Gurobi
-license.
+The battery optimization module supports two MILP solvers: Gurobi for historical backtesting and HiGHS for interactive optimization in the web application. Gurobi requires a suitable license, while HiGHS is open-source and does not require a commercial license.
+
+Both solvers were validated across 20 representative test cases, achieving equivalent optimal objective values within numerical tolerance.
 
 ## Results
 

@@ -5,9 +5,19 @@ Main application entry point responsible for global
 configuration, styling, and multipage navigation.
 """
 
+from pathlib import Path
+
 import streamlit as st
 
 from dashboard.styles import apply_custom_styles
+
+
+# Asset paths
+ROOT = Path(__file__).resolve().parent
+ASSETS = ROOT / "assets"
+
+PROFILE_PATH = ASSETS / "profile.jpg"
+CV_PATH = ASSETS / "Jialiang_Guo_CV.pdf"
 
 
 # Global page configuration
@@ -85,17 +95,61 @@ with st.sidebar:
 
     st.divider()
 
+    # Developer information
+    st.markdown("#### About the Developer")
+
+    if PROFILE_PATH.exists():
+
+        left, center, right = st.columns([1, 2, 1])
+
+        with center:
+            st.image(
+                str(PROFILE_PATH),
+                width="stretch"
+            )
+
     st.markdown(
         """
-        [GitHub Repository](
-        https://github.com/AshbornGuo/electricity_price_forecasting_battery_optimization
-        )
-        """
+        <div style="text-align: center;">
+            <h3 style="margin-bottom: 4px;">
+                Jialiang Guo
+            </h3>
+            <p style="color: #CBD5E1; font-size: 14px;">
+                AI & Optimisation Engineer
+            </p>
+        </div>
+        """,
+        unsafe_allow_html=True
     )
 
-    st.caption("Developed by Jialiang Guo")
+    st.link_button(
+        "GitHub Repository",
+        "https://github.com/AshbornGuo/electricity_price_forecasting_battery_optimization",
+        icon=":material/code:",
+        width="stretch"
+    )
 
-    st.caption("Version 1.0")
+    st.link_button(
+        "LinkedIn Profile",
+        "https://www.linkedin.com/in/jialiang-guo-a30a20322/",
+        icon=":material/person:",
+        width="stretch"
+    )
+
+    if CV_PATH.exists():
+
+        st.download_button(
+            label="Download CV (PDF)",
+            data=CV_PATH.read_bytes(),
+            file_name="Jialiang_Guo_CV.pdf",
+            mime="application/pdf",
+            icon=":material/download:",
+            width="stretch"
+        )
+
+    st.divider()
+
+    st.caption("Version 1.1")
 
 
 # Application navigation
