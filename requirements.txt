@@ -11,3 +11,6 @@ joblib
 entsoe-py
 python-dotenv
 gurobipy
+streamlit 
+plotly
+graphviz

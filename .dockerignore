@@ -1,0 +1,36 @@
+# Exclude everything by default
+**
+
+# Application files
+!Dockerfile
+!requirements-dashboard.txt
+!app.py
+
+# Dashboard
+!dashboard/
+!dashboard/**/*.py
+
+# Streamlit configuration
+!.streamlit/
+!.streamlit/config.toml
+
+# Battery optimization module
+!scr/
+!scr/optimizer/
+!scr/optimizer/battery_optimization.py
+
+# Forecasting results
+!results/
+!results/final_testing/
+!results/final_testing/test_results.csv
+!results/final_testing/test_predictions.csv
+!results/final_testing/monthly_mae.csv
+
+# Battery backtesting results
+!results/battery_backtesting/
+!results/battery_backtesting/annual/
+!results/battery_backtesting/annual/daily_profit.csv
+
+# Performance analysis
+!results/battery_backtesting/analysis/
+!results/battery_backtesting/analysis/annual_performance.csv
