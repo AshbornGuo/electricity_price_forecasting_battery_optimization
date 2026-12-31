@@ -18,6 +18,8 @@ import numpy as np
 import plotly.graph_objects as go
 from plotly.subplots import make_subplots
 
+from dashboard.translations import t, translate_model
+
 # from scr.optimizer.battery_optimization import optimize_battery
 from scr.optimizer.battery_optimization_highs import optimize_battery
 
@@ -58,21 +60,14 @@ models = [
 
 
 # Page title
-st.title("Battery Dispatch Optimization")
+st.title(t("optimization_title"))
 
 st.caption(
-    "Predict-then-Optimize | MILP | HiGHS"
+    t("optimization_caption")
 )
 
 st.markdown(
-    """
-    Configure battery parameters and determine optimal
-    charging and discharging schedules based on historical
-    day-ahead electricity price forecasts.
-
-    The optimization model maximizes predicted net trading
-    profit while satisfying battery operating constraints.
-    """
+    t("optimization_description")
 )
 
 st.divider()
@@ -81,101 +76,112 @@ st.divider()
 # Trading and battery configuration
 with st.form("optimization_form"):
 
-    st.subheader("Trading Configuration")
+    st.subheader(t("trading_configuration"))
 
     col1, col2 = st.columns(2)
 
     with col1:
 
         selected_model = st.selectbox(
-            "Forecasting Model",
+            t("forecasting_model"),
             options=models,
-            index=models.index("SARIMAX")
+            index=models.index("SARIMAX"),
+            format_func=translate_model,
+            key="optimization_selected_model"
         )
 
     with col2:
 
         selected_date = st.date_input(
-            "Delivery Date",
+            t("delivery_date"),
             value=date(2025, 1, 1),
             min_value=date(2025, 1, 1),
-            max_value=date(2025, 12, 31)
+            max_value=date(2025, 12, 31),
+            key="optimization_selected_date"
         )
 
     st.divider()
 
-    st.subheader("Battery Configuration")
+    st.subheader(t("battery_configuration"))
 
     col1, col2 = st.columns(2)
 
     with col1:
 
         capacity = st.number_input(
-            "Energy Capacity (MWh)",
+            t("energy_capacity"),
             min_value=10.0,
             max_value=1000.0,
             value=100.0,
-            step=10.0
+            step=10.0,
+            key="optimization_capacity"
         )
 
         charging_power = st.number_input(
-            "Maximum Charging Power (MW)",
+            t("max_charging_power"),
             min_value=1.0,
             max_value=500.0,
             value=25.0,
-            step=5.0
+            step=5.0,
+            key="optimization_charging_power"
         )
 
         charging_efficiency = st.slider(
-            "Charging Efficiency (%)",
+            t("charging_efficiency"),
             min_value=50,
             max_value=100,
-            value=95
+            value=95,
+            key="optimization_charging_efficiency"
         )
 
         initial_soc = st.slider(
-            "Initial State of Charge (%)",
+            t("initial_soc"),
             min_value=0,
             max_value=100,
-            value=50
+            value=50,
+            key="optimization_initial_soc"
         )
 
     with col2:
 
         degradation_cost = st.number_input(
-            "Degradation Cost (EUR/MWh)",
+            t("degradation_cost_unit"),
             min_value=0.0,
             max_value=100.0,
             value=5.0,
-            step=1.0
+            step=1.0,
+            key="optimization_degradation_cost"
         )
 
         discharging_power = st.number_input(
-            "Maximum Discharging Power (MW)",
+            t("max_discharging_power"),
             min_value=1.0,
             max_value=500.0,
             value=25.0,
-            step=5.0
+            step=5.0,
+            key="optimization_discharging_power"
         )
 
         discharging_efficiency = st.slider(
-            "Discharging Efficiency (%)",
+            t("discharging_efficiency"),
             min_value=50,
             max_value=100,
-            value=95
+            value=95,
+            key="optimization_discharging_efficiency"
         )
 
         final_soc = st.slider(
-            "Terminal State of Charge (%)",
+            t("final_soc"),
             min_value=0,
             max_value=100,
-            value=50
+            value=50,
+            key="optimization_final_soc"
         )
 
     submitted = st.form_submit_button(
-        "Run Optimization",
+        t("run_optimization"),
         type="primary",
-        use_container_width=True
+        width="stretch"
     )
 
 
@@ -209,7 +215,7 @@ if submitted:
 
     if daily_df.empty:
 
-        st.error("No electricity price data available.")
+        st.error(t("no_price_data"))
         st.stop()
 
     predicted_prices = daily_df[
@@ -222,7 +228,7 @@ if submitted:
 
     try:
 
-        with st.spinner("Solving battery optimization model..."):
+        with st.spinner(t("solving_optimization")):
 
             # Forecast-based optimization
             results, summary = optimize_battery(
@@ -289,8 +295,7 @@ if submitted:
             if realized_profit > perfect_foresight_profit + 1e-5:
 
                 raise RuntimeError(
-                    "Realized profit exceeds the "
-                    "perfect foresight benchmark."
+                    t("economic_consistency_error")
                 )
 
             # Store results across Streamlit reruns
@@ -311,7 +316,7 @@ if submitted:
 
     except Exception as error:
 
-        st.error(f"Optimization failed: {error}")
+        st.error(f"{t('optimization_failed')}: {error}")
 
 
 # Display optimization results
@@ -327,74 +332,72 @@ if "battery_optimization_results" in st.session_state:
 
     st.divider()
 
-    st.subheader("Optimization Results")
+    st.subheader(t("optimization_results"))
 
     st.caption(
-        f"Forecasting Model: {output['selected_model']} | "
-        f"Delivery Date: {output['selected_date']} | "
-        f"Number of Periods: {len(results)}"
+        f"{t('forecasting_model')}: {translate_model(output['selected_model'])} | "
+        f"{t('delivery_date')}: {output['selected_date']} | "
+        f"{t('number_of_periods')}: {len(results)}"
     )
 
-    st.success("Optimization completed successfully.")
+    st.success(t("optimization_success"))
 
     # Economic performance indicators
     col1, col2, col3, col4 = st.columns(4)
 
     col1.metric(
-        "Predicted Profit",
+        t("predicted_profit"),
         f"€{output['predicted_profit']:,.2f}"
     )
 
     col2.metric(
-        "Realized Profit",
+        t("realized_profit"),
         f"€{output['realized_profit']:,.2f}"
     )
 
     col3.metric(
-        "Perfect Foresight",
+        t("perfect_foresight"),
         f"€{output['perfect_foresight_profit']:,.2f}"
     )
 
     ratio = output["profit_capture_ratio"]
 
     col4.metric(
-        "Profit Capture Ratio",
-        f"{ratio:.2f}%" if np.isfinite(ratio) else "N/A"
+        t("profit_capture_ratio"),
+        f"{ratio:.2f}%" if np.isfinite(ratio) else t("not_available")
     )
 
     col1, col2, col3, col4 = st.columns(4)
 
     col1.metric(
-        "Opportunity Loss",
+        t("opportunity_loss"),
         f"€{output['opportunity_loss']:,.2f}"
     )
 
     col2.metric(
-        "Charged Energy",
+        t("charged_energy"),
         f"{summary['total_charged_energy']:.2f} MWh"
     )
 
     col3.metric(
-        "Discharged Energy",
+        t("discharged_energy"),
         f"{summary['total_discharged_energy']:.2f} MWh"
     )
 
     col4.metric(
-        "Solving Time",
+        t("solving_time"),
         f"{summary['solving_time']:.4f} s"
     )
 
     st.caption(
-        "Realized profit is calculated using historical actual "
-        "prices and the forecast-based dispatch decisions. "
-        "It represents simulated rather than actual trading profit."
+        t("realized_profit_caption")
     )
 
     st.divider()
 
 
     # Dispatch visualization
-    st.subheader("Optimal Battery Dispatch")
+    st.subheader(t("optimal_battery_dispatch"))
 
     fig = make_subplots(
         rows=3,
@@ -402,9 +405,9 @@ if "battery_optimization_results" in st.session_state:
         shared_xaxes=True,
         vertical_spacing=0.09,
         subplot_titles=[
-            "Electricity Prices",
-            "Optimal Charging and Discharging",
-            "Battery Stored Energy"
+            t("electricity_prices"),
+            t("optimal_charging_discharging"),
+            t("battery_stored_energy")
         ]
     )
 
@@ -413,7 +416,7 @@ if "battery_optimization_results" in st.session_state:
         go.Scatter(
             x=results.index,
             y=results["actual_price"],
-            name="Actual Price",
+            name=t("actual_price_trace"),
             line=dict(
                 color="#111827",
                 width=2.5
@@ -428,7 +431,7 @@ if "battery_optimization_results" in st.session_state:
         go.Scatter(
             x=results.index,
             y=results["predicted_price"],
-            name="Predicted Price",
+            name=t("predicted_price"),
             line=dict(
                 color="#2563EB",
                 width=2,
@@ -444,7 +447,7 @@ if "battery_optimization_results" in st.session_state:
         go.Bar(
             x=results.index,
             y=-results["charging_power"],
-            name="Charging",
+            name=t("charging"),
             marker_color="#2563EB"
         ),
         row=2,
@@ -456,7 +459,7 @@ if "battery_optimization_results" in st.session_state:
         go.Bar(
             x=results.index,
             y=results["discharging_power"],
-            name="Discharging",
+            name=t("discharging"),
             marker_color="#16A34A"
         ),
         row=2,
@@ -480,7 +483,7 @@ if "battery_optimization_results" in st.session_state:
         go.Scatter(
             x=energy_time,
             y=energy_profile,
-            name="Stored Energy",
+            name=t("stored_energy"),
             mode="lines+markers",
             line=dict(
                 color="#F59E0B",
@@ -509,25 +512,25 @@ if "battery_optimization_results" in st.session_state:
     )
 
     fig.update_yaxes(
-        title_text="Price (EUR/MWh)",
+        title_text=t("price_axis"),
         row=1,
         col=1
     )
 
     fig.update_yaxes(
-        title_text="Power (MW)",
+        title_text=t("power_axis"),
         row=2,
         col=1
     )
 
     fig.update_yaxes(
-        title_text="Energy (MWh)",
+        title_text=t("energy_axis"),
         row=3,
         col=1
     )
 
     fig.update_xaxes(
-        title_text="Delivery Time",
+        title_text=t("delivery_time"),
         row=3,
         col=1
     )
@@ -541,21 +544,21 @@ if "battery_optimization_results" in st.session_state:
 
     st.plotly_chart(
         fig,
-        use_container_width=True
+        width="stretch"
     )
 
     st.divider()
 
 
     # Profit comparison
-    st.subheader("Trading Profit Comparison")
+    st.subheader(t("trading_profit_comparison"))
 
     fig = go.Figure(
         go.Bar(
             x=[
-                "Predicted Profit",
-                "Realized Profit",
-                "Perfect Foresight"
+                t("predicted_profit"),
+                t("realized_profit"),
+                t("perfect_foresight")
             ],
             y=[
                 output["predicted_profit"],
@@ -575,20 +578,20 @@ if "battery_optimization_results" in st.session_state:
 
     fig.update_layout(
         height=400,
-        yaxis_title="Net Profit (EUR)",
+        yaxis_title=t("net_profit_eur"),
         margin=dict(t=40)
     )
 
     st.plotly_chart(
         fig,
-        use_container_width=True
+        width="stretch"
     )
 
     st.divider()
 
 
     # Detailed dispatch results
-    st.subheader("Hourly Dispatch Results")
+    st.subheader(t("hourly_dispatch_results"))
 
     display_df = results[
         [
@@ -603,15 +606,25 @@ if "battery_optimization_results" in st.session_state:
         ]
     ].copy()
 
-    display_df.index.name = "Delivery Time"
+    display_df.index.name = t("delivery_time")
 
     st.dataframe(
         display_df.round(2),
-        use_container_width=True
+        width="stretch",
+        column_config={
+            "predicted_price": t("predicted_price_unit"),
+            "actual_price": t("actual_price_unit"),
+            "charging_power": t("charging_power_unit"),
+            "discharging_power": t("discharging_power_unit"),
+            "stored_energy": t("stored_energy_unit"),
+            "degradation_cost": t("degradation_cost_eur"),
+            "predicted_profit": t("predicted_profit_eur"),
+            "realized_profit": t("realized_profit_eur"),
+        }
     )
 
     st.download_button(
-        label="Download Optimization Results",
+        label=t("download_optimization_results"),
         data=results.to_csv().encode("utf-8"),
         file_name=(
             f"battery_dispatch_{output['selected_date']}.csv"
@@ -623,22 +636,22 @@ if "battery_optimization_results" in st.session_state:
 
 
     # Optimization statistics
-    with st.expander("Optimization Model Statistics"):
+    with st.expander(t("optimization_statistics")):
 
         col1, col2, col3 = st.columns(3)
 
         col1.metric(
-            "Decision Variables",
+            t("decision_variables"),
             summary["num_variables"]
         )
 
         col2.metric(
-            "Constraints",
+            t("constraints"),
             summary["num_constraints"]
         )
 
         col3.metric(
-            "Final Energy",
+            t("final_energy"),
             f"{summary['final_energy']:.2f} MWh"
         )
 
@@ -647,26 +660,22 @@ if "battery_optimization_results" in st.session_state:
 else:
 
     st.info(
-        "Configure the battery parameters and click "
-        "Run Optimization to generate an optimal dispatch schedule."
+        t("optimization_initial_message")
     )
 
 
 # Mathematical formulation
 st.divider()
 
-st.subheader("Optimization Methodology")
+st.subheader(t("optimization_methodology"))
 
-with st.expander("Mathematical Formulation"):
+with st.expander(t("mathematical_formulation")):
 
     st.markdown(
-        """
-        The battery dispatch problem is formulated as a
-        mixed-integer linear programming (MILP) model.
-        """
+        t("milp_description")
     )
 
-    st.markdown("**Objective Function**")
+    st.markdown(f"**{t('objective_function')}**")
 
     st.latex(
         r"""
@@ -678,7 +687,7 @@ with st.expander("Mathematical Formulation"):
         """
     )
 
-    st.markdown("**Energy Balance**")
+    st.markdown(f"**{t('energy_balance')}**")
 
     st.latex(
         r"""
@@ -691,7 +700,7 @@ with st.expander("Mathematical Formulation"):
         """
     )
 
-    st.markdown("**Operational Constraints**")
+    st.markdown(f"**{t('operational_constraints')}**")
 
     st.latex(
         r"E_{\min} \leq E_t \leq E_{\max}"
@@ -714,10 +723,5 @@ with st.expander("Mathematical Formulation"):
     )
 
     st.markdown(
-        """
-        **Solver:** HiGHS
-
-        **Optimization approach:** Deterministic
-        forecast-based optimization.
-        """
+        t("solver_description")
     )

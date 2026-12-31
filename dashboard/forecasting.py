@@ -1,9 +1,10 @@
+
 """
 Electricity Price Forecasting Dashboard
 
 This module presents forecasting performance, model
 comparisons, interactive historical price predictions,
-and monthly forecasting error analysis.
+and monthly forecasting error analysis with bilingual support.
 """
 
 from pathlib import Path
@@ -13,6 +14,8 @@ import streamlit as st
 import pandas as pd
 import plotly.express as px
 import plotly.graph_objects as go
+
+from dashboard.translations import t, translate_model
 
 
 # Project paths
@@ -63,26 +66,21 @@ models = metrics_df["Model"].tolist()
 
 
 # Page title
-st.title("Electricity Price Forecasting")
+st.title(t("forecasting_title"))
 
 st.caption(
-    "Netherlands | Day-ahead Market | 2025 Independent Test"
+    t("forecasting_caption")
 )
 
 st.markdown(
-    """
-    Compare baseline, machine learning, and statistical
-    forecasting methods using an independent test dataset.
-    Explore historical predictions and evaluate model
-    performance across different time periods.
-    """
+    t("forecasting_description")
 )
 
 st.divider()
 
 
 # Key forecasting results
-st.subheader("Forecasting Performance")
+st.subheader(t("forecasting_performance"))
 
 best_model = metrics_df.loc[
     metrics_df["MAE"].idxmin()
@@ -91,46 +89,47 @@ best_model = metrics_df.loc[
 col1, col2, col3, col4 = st.columns(4)
 
 col1.metric(
-    "Best Model by MAE",
-    best_model["Model"]
+    t("best_model_by_mae"),
+    translate_model(best_model["Model"])
 )
 
 col2.metric(
-    "Best MAE",
+    t("best_mae"),
     f"{best_model['MAE']:.2f} EUR/MWh"
 )
 
 col3.metric(
-    "MAE Improvement",
+    t("mae_improvement"),
     f"{best_model['MAE_Improvement_Percent']:.2f}%"
 )
 
 col4.metric(
-    "Evaluation Samples",
+    t("evaluation_samples"),
     f"{int(best_model['Evaluation_Samples']):,}"
 )
 
 st.caption(
-    "All models are compared using the same valid "
-    "evaluation timestamps."
+    t("common_evaluation_caption")
 )
 
 st.divider()
 
 
 # Model performance comparison
-st.subheader("Model Comparison")
-
-selected_metric = st.selectbox(
-    "Evaluation Metric",
-    ["MAE", "RMSE", "R2"]
-)
+st.subheader(t("model_comparison"))
 
 metric_labels = {
-    "MAE": "MAE (EUR/MWh)",
-    "RMSE": "RMSE (EUR/MWh)",
-    "R2": "R²"
+    "MAE": t("mae_label"),
+    "RMSE": t("rmse_label"),
+    "R2": t("r2_label")
 }
+
+selected_metric = st.selectbox(
+    t("evaluation_metric"),
+    ["MAE", "RMSE", "R2"],
+    format_func=lambda metric: metric_labels[metric],
+    key="forecasting_evaluation_metric"
+)
 
 comparison_df = metrics_df.sort_values(
     selected_metric,
@@ -143,26 +142,31 @@ best_metric_index = (
     else comparison_df[selected_metric].idxmin()
 )
 
-comparison_df["Category"] = "Other Models"
+comparison_df["Category"] = t("other_models")
 
 comparison_df.loc[
     best_metric_index, "Category"
-] = "Best Model"
+] = t("best_model")
+
+comparison_df["Model_Display"] = (
+    comparison_df["Model"].apply(translate_model)
+)
 
 fig = px.bar(
     comparison_df,
     x=selected_metric,
-    y="Model",
+    y="Model_Display",
     orientation="h",
     color="Category",
     text=selected_metric,
     color_discrete_map={
-        "Best Model": "#16A34A",
-        "Other Models": "#2563EB"
+        t("best_model"): "#16A34A",
+        t("other_models"): "#2563EB"
     },
     labels={
         selected_metric: metric_labels[selected_metric],
-        "Model": "Forecasting Method"
+        "Model_Display": t("forecasting_method"),
+        "Category": t("model")
     }
 )
 
@@ -180,12 +184,14 @@ fig.update_layout(
 
 st.plotly_chart(
     fig,
-    use_container_width=True
+    width="stretch"
 )
 
 
 # Detailed model performance table
-st.markdown("#### Detailed Performance Metrics")
+st.markdown(
+    f"#### {t('detailed_performance_metrics')}"
+)
 
 display_df = metrics_df[
     [
@@ -197,38 +203,45 @@ display_df = metrics_df[
         "Fit_Time_Seconds",
         "Prediction_Time_Seconds"
     ]
-].sort_values("MAE")
+].sort_values("MAE").copy()
+
+display_df["Model"] = (
+    display_df["Model"].apply(translate_model)
+)
 
 st.dataframe(
     display_df,
     hide_index=True,
-    use_container_width=True,
+    width="stretch",
     column_config={
+        "Model": st.column_config.TextColumn(
+            t("model")
+        ),
         "MAE": st.column_config.NumberColumn(
-            "MAE (EUR/MWh)",
+            t("mae_label"),
             format="%.2f"
         ),
         "RMSE": st.column_config.NumberColumn(
-            "RMSE (EUR/MWh)",
+            t("rmse_label"),
             format="%.2f"
         ),
         "R2": st.column_config.NumberColumn(
-            "R²",
+            t("r2_label"),
             format="%.4f"
         ),
         "MAE_Improvement_Percent":
             st.column_config.NumberColumn(
-                "MAE Improvement (%)",
+                t("mae_improvement_percent"),
                 format="%.2f"
             ),
         "Fit_Time_Seconds":
             st.column_config.NumberColumn(
-                "Training Time (s)",
+                t("training_time"),
                 format="%.4f"
             ),
         "Prediction_Time_Seconds":
             st.column_config.NumberColumn(
-                "Prediction Time (s)",
+                t("prediction_time"),
                 format="%.4f"
             )
     }
@@ -238,14 +251,10 @@ st.divider()
 
 
 # Interactive historical price forecasting
-st.subheader("Interactive Price Forecasting")
+st.subheader(t("interactive_forecasting"))
 
 st.markdown(
-    """
-    Select forecasting methods and a historical date range
-    to compare predicted electricity prices with actual
-    market prices.
-    """
+    t("interactive_forecasting_description")
 )
 
 col1, col2 = st.columns(2)
@@ -253,21 +262,24 @@ col1, col2 = st.columns(2)
 with col1:
 
     selected_models = st.multiselect(
-        "Forecasting Methods",
+        t("forecasting_methods"),
         options=models,
-        default=["SARIMAX", "Random Forest"]
+        default=["SARIMAX", "Random Forest"],
+        format_func=translate_model,
+        key="forecasting_selected_models"
     )
 
 with col2:
 
     selected_dates = st.date_input(
-        "Delivery Date Range",
+        t("delivery_date_range"),
         value=(
             date(2025, 1, 1),
             date(2025, 1, 7)
         ),
         min_value=date(2025, 1, 1),
-        max_value=date(2025, 12, 31)
+        max_value=date(2025, 12, 31),
+        key="forecasting_selected_dates"
     )
 
 
@@ -287,7 +299,7 @@ if len(selected_dates) == 2 and selected_models:
         go.Scatter(
             x=filtered_df.index,
             y=filtered_df["Actual"],
-            name="Actual",
+            name=t("actual_price"),
             mode="lines",
             line=dict(
                 color="#111827",
@@ -303,7 +315,7 @@ if len(selected_dates) == 2 and selected_models:
             go.Scatter(
                 x=filtered_df.index,
                 y=filtered_df[model],
-                name=model,
+                name=translate_model(model),
                 mode="lines",
                 line=dict(width=1.8)
             )
@@ -311,8 +323,8 @@ if len(selected_dates) == 2 and selected_models:
 
     fig.update_layout(
         height=500,
-        xaxis_title="Delivery Time",
-        yaxis_title="Electricity Price (EUR/MWh)",
+        xaxis_title=t("delivery_time"),
+        yaxis_title=t("electricity_price"),
         hovermode="x unified",
         legend_title_text=""
     )
@@ -325,12 +337,14 @@ if len(selected_dates) == 2 and selected_models:
 
     st.plotly_chart(
         fig,
-        use_container_width=True
+        width="stretch"
     )
 
 
     # Performance within selected date range
-    st.markdown("#### Selected Period Performance")
+    st.markdown(
+        f"#### {t('selected_period_performance')}"
+    )
 
     evaluation_df = filtered_df.loc[
         filtered_df["Common_Evaluation"]
@@ -362,17 +376,38 @@ if len(selected_dates) == 2 and selected_models:
         period_results
     ).sort_values("MAE (EUR/MWh)")
 
+    # Localize model names for display
+    period_df["Model"] = (
+        period_df["Model"].apply(translate_model)
+    )
+
     st.dataframe(
         period_df.round(2),
         hide_index=True,
-        use_container_width=True
+        width="stretch",
+        column_config={
+            "Model": st.column_config.TextColumn(
+                t("model")
+            ),
+            "MAE (EUR/MWh)": st.column_config.NumberColumn(
+                t("mae_label"),
+                format="%.2f"
+            ),
+            "RMSE (EUR/MWh)": st.column_config.NumberColumn(
+                t("rmse_label"),
+                format="%.2f"
+            ),
+            "Evaluation Samples": st.column_config.NumberColumn(
+                t("evaluation_samples"),
+                format="%d"
+            )
+        }
     )
 
 else:
 
     st.info(
-        "Please select at least one forecasting method "
-        "and a complete date range."
+        t("select_models_and_dates")
     )
 
 
@@ -380,30 +415,41 @@ st.divider()
 
 
 # Monthly forecasting performance
-st.subheader("Monthly Forecasting Performance")
+st.subheader(t("monthly_forecasting_performance"))
 
 monthly_models = st.multiselect(
-    "Select Models for Monthly Comparison",
+    t("select_monthly_models"),
     options=models,
     default=[
         "Daily Naive",
         "Random Forest",
         "LightGBM",
         "SARIMAX"
-    ]
+    ],
+    format_func=translate_model,
+    key="forecasting_monthly_models"
 )
 
 if monthly_models:
 
+    # Create a localized copy for visualization
+    monthly_plot_df = monthly_df[
+        monthly_models
+    ].copy()
+
+    monthly_plot_df = monthly_plot_df.rename(
+        columns=translate_model
+    )
+
     fig = px.line(
-        monthly_df,
-        x=monthly_df.index,
-        y=monthly_models,
+        monthly_plot_df,
+        x=monthly_plot_df.index,
+        y=monthly_plot_df.columns.tolist(),
         markers=True,
         labels={
-            "x": "Month",
-            "value": "MAE (EUR/MWh)",
-            "variable": "Forecasting Method"
+            "x": t("month"),
+            "value": t("mae_label"),
+            "variable": t("forecasting_method")
         }
     )
 
@@ -415,13 +461,13 @@ if monthly_models:
 
     st.plotly_chart(
         fig,
-        use_container_width=True
+        width="stretch"
     )
 
 else:
 
     st.info(
-        "Please select at least one forecasting method."
+        t("select_at_least_one_model")
     )
 
 
@@ -429,47 +475,22 @@ st.divider()
 
 
 # Forecasting methodology
-st.subheader("Forecasting Methodology")
+st.subheader(t("forecasting_methodology"))
 
-with st.expander("Data and Feature Engineering"):
+with st.expander(t("data_feature_engineering")):
 
     st.markdown(
-        """
-        - Data source: ENTSO-E Transparency Platform
-        - Electricity market: Netherlands
-        - Hourly day-ahead electricity prices
-        - Load, wind and solar generation forecasts
-        - Temporal and cyclical features
-        - Historical price lag features
-        - Rolling statistical features
-        """
+        t("forecasting_data_details")
     )
 
-with st.expander("Model Training and Hyperparameter Optimization"):
+with st.expander(t("model_training_optimization")):
 
     st.markdown(
-        """
-        - Initial training period: 2022–2023
-        - Initial validation period: 2024
-        - Four-fold expanding-window cross-validation
-        - Optuna hyperparameter optimization for
-          Random Forest, XGBoost and LightGBM
-        - Candidate order selection for SARIMA and SARIMAX
-        - Final model training period: 2022–2024
-        - Independent testing period: 2025
-        """
+        t("forecasting_training_details")
     )
 
-with st.expander("Evaluation Methodology"):
+with st.expander(t("evaluation_methodology")):
 
     st.markdown(
-        """
-        - Mean Absolute Error (MAE)
-        - Root Mean Squared Error (RMSE)
-        - Coefficient of Determination (R²)
-        - MAE improvement relative to Daily Naive
-        - Common evaluation timestamps
-        - Daily rolling forecasts for SARIMA and SARIMAX
-          without parameter refitting
-        """
+        t("forecasting_evaluation_details")
     )

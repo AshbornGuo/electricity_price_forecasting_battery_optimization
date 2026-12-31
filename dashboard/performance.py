@@ -9,6 +9,8 @@ distributions, maximum drawdowns, and risk-return trade-offs.
 
 from pathlib import Path
 
+from dashboard.translations import t, translate_model
+
 import streamlit as st
 import pandas as pd
 import plotly.express as px
@@ -70,29 +72,21 @@ MODEL_COLORS = {
 
 
 # Page title
-st.title("Performance & Risk Analysis")
+st.title(t('perf_01'))
 
 st.caption(
-    "Economic Evaluation | Risk Analysis | 2025 Backtesting"
+    t('perf_49')
 )
 
 st.markdown(
-    """
-    Evaluate the economic performance, profitability,
-    and risk characteristics of forecast-based battery
-    trading strategies.
-
-    Compare trading outcomes beyond forecasting accuracy
-    and identify strategies that provide attractive
-    risk-return trade-offs.
-    """
+    t('perf_50')
 )
 
 st.divider()
 
 
 # Key economic performance indicators
-st.subheader("Key Performance Indicators")
+st.subheader(t('perf_02'))
 
 best_profit = strategy_df.loc[
     strategy_df["Annual_Net_Profit"].idxmax()
@@ -113,36 +107,35 @@ best_profitable_days = strategy_df.loc[
 col1, col2, col3, col4 = st.columns(4)
 
 col1.metric(
-    "Highest Annual Profit",
+    t('perf_03'),
     f"€{best_profit['Annual_Net_Profit'] / 1e6:.2f}M"
 )
 
-col1.caption(best_profit["Model"])
+col1.caption(translate_model(best_profit["Model"]))
 
 col2.metric(
-    "Highest Profit Capture",
+    t('perf_04'),
     f"{best_capture['Profit_Capture_Ratio']:.2f}%"
 )
 
-col2.caption(best_capture["Model"])
+col2.caption(translate_model(best_capture["Model"]))
 
 col3.metric(
-    "Lowest Maximum Drawdown",
+    t('perf_05'),
     f"€{lowest_drawdown['Maximum_Drawdown']:,.2f}"
 )
 
-col3.caption(lowest_drawdown["Model"])
+col3.caption(translate_model(lowest_drawdown["Model"]))
 
 col4.metric(
-    "Highest Profitable Days Ratio",
+    t('perf_06'),
     f"{best_profitable_days['Profitable_Days_Ratio']:.2f}%"
 )
 
-col4.caption(best_profitable_days["Model"])
+col4.caption(translate_model(best_profitable_days["Model"]))
 
 st.caption(
-    "Perfect Foresight is excluded from the strategy rankings "
-    "because it requires advance knowledge of actual prices."
+    t('perf_51')
 )
 
 st.divider()
@@ -150,14 +143,16 @@ st.divider()
 
 # Model selection
 selected_models = st.multiselect(
-    "Select Forecasting Methods for Analysis",
+    t('perf_07'),
     options=models,
-    default=models
+    default=models,
+    format_func=translate_model,
+    key="performance_selected_models"
 )
 
 if not selected_models:
 
-    st.info("Please select at least one forecasting method.")
+    st.info(t('perf_08'))
 
     st.stop()
 
@@ -172,31 +167,30 @@ filtered_daily = daily_df.loc[
 
 
 # Profit capture ratio
-st.subheader("Profit Capture Ratio")
+st.subheader(t('perf_09'))
 
 st.markdown(
-    """
-    The profit capture ratio measures how much of the
-    theoretical maximum trading profit is captured by
-    each forecast-based strategy.
-    """
+    t('perf_52')
 )
 
 capture_df = filtered_annual.sort_values(
     "Profit_Capture_Ratio"
 )
 
+capture_df = capture_df.copy()
+capture_df["Model_Display"] = capture_df["Model"].map(translate_model)
+
 fig = px.bar(
     capture_df,
     x="Profit_Capture_Ratio",
-    y="Model",
+    y="Model_Display",
     orientation="h",
-    color="Model",
+    color="Model_Display",
     text="Profit_Capture_Ratio",
-    color_discrete_map=MODEL_COLORS,
+    color_discrete_map={translate_model(k): v for k, v in MODEL_COLORS.items()},
     labels={
-        "Profit_Capture_Ratio": "Profit Capture Ratio (%)",
-        "Model": "Forecasting Method"
+        "Profit_Capture_Ratio": t('perf_10'),
+        "Model_Display": t('perf_11')
     }
 )
 
@@ -210,7 +204,7 @@ fig.add_vline(
     x=100,
     line_dash="dash",
     line_color="gray",
-    annotation_text="Perfect Foresight"
+    annotation_text=t("perf_pf")
 )
 
 fig.update_layout(
@@ -225,28 +219,22 @@ fig.update_xaxes(
 
 fig.update_yaxes(
     categoryorder="array",
-    categoryarray=capture_df["Model"].tolist()
+    categoryarray=capture_df["Model_Display"].tolist()
 )
 
 st.plotly_chart(
     fig,
-    use_container_width=True
+    width="stretch"
 )
 
 st.divider()
 
 
 # Opportunity loss
-st.subheader("Opportunity Loss")
+st.subheader(t('perf_12'))
 
 st.markdown(
-    """
-    Opportunity loss represents the difference between
-    the Perfect Foresight benchmark and the realized
-    trading profit of a forecast-based strategy.
-
-    Lower values indicate better economic performance.
-    """
+    t('perf_53')
 )
 
 loss_df = filtered_annual.sort_values(
@@ -254,17 +242,20 @@ loss_df = filtered_annual.sort_values(
     ascending=False
 )
 
+loss_df = loss_df.copy()
+loss_df["Model_Display"] = loss_df["Model"].map(translate_model)
+
 fig = px.bar(
     loss_df,
     x="Opportunity_Loss",
-    y="Model",
+    y="Model_Display",
     orientation="h",
-    color="Model",
+    color="Model_Display",
     text="Opportunity_Loss",
-    color_discrete_map=MODEL_COLORS,
+    color_discrete_map={translate_model(k): v for k, v in MODEL_COLORS.items()},
     labels={
-        "Opportunity_Loss": "Annual Opportunity Loss (EUR)",
-        "Model": "Forecasting Method"
+        "Opportunity_Loss": t('perf_13'),
+        "Model_Display": t('perf_11')
     }
 )
 
@@ -282,38 +273,37 @@ fig.update_layout(
 
 fig.update_yaxes(
     categoryorder="array",
-    categoryarray=loss_df["Model"].tolist()
+    categoryarray=loss_df["Model_Display"].tolist()
 )
 
 st.plotly_chart(
     fig,
-    use_container_width=True
+    width="stretch"
 )
 
 st.divider()
 
 
 # Daily profit distribution
-st.subheader("Daily Profit Distribution")
+st.subheader(t('perf_14'))
 
 st.markdown(
-    """
-    Compare the distribution of daily realized profits,
-    including median profits, variability, extreme
-    observations, and loss-making days.
-    """
+    t('perf_54')
 )
+
+filtered_daily = filtered_daily.copy()
+filtered_daily["Model_Display"] = filtered_daily["Model"].map(translate_model)
 
 fig = px.box(
     filtered_daily,
-    x="Model",
+    x="Model_Display",
     y="Realized_Profit",
-    color="Model",
-    color_discrete_map=MODEL_COLORS,
+    color="Model_Display",
+    color_discrete_map={translate_model(k): v for k, v in MODEL_COLORS.items()},
     points="outliers",
     labels={
-        "Model": "Forecasting Method",
-        "Realized_Profit": "Daily Realized Profit (EUR)"
+        "Model_Display": t('perf_11'),
+        "Realized_Profit": t('perf_15')
     }
 )
 
@@ -330,23 +320,17 @@ fig.update_layout(
 
 st.plotly_chart(
     fig,
-    use_container_width=True
+    width="stretch"
 )
 
 st.divider()
 
 
 # Maximum drawdown analysis
-st.subheader("Maximum Drawdown")
+st.subheader(t('perf_16'))
 
 st.markdown(
-    """
-    Maximum drawdown measures the largest decline
-    from a historical peak in cumulative trading profit.
-
-    It provides an indication of downside risk during
-    the backtesting period.
-    """
+    t('perf_55')
 )
 
 drawdown_df = filtered_annual.sort_values(
@@ -354,17 +338,20 @@ drawdown_df = filtered_annual.sort_values(
     ascending=False
 )
 
+drawdown_df = drawdown_df.copy()
+drawdown_df["Model_Display"] = drawdown_df["Model"].map(translate_model)
+
 fig = px.bar(
     drawdown_df,
     x="Maximum_Drawdown",
-    y="Model",
+    y="Model_Display",
     orientation="h",
-    color="Model",
+    color="Model_Display",
     text="Maximum_Drawdown",
-    color_discrete_map=MODEL_COLORS,
+    color_discrete_map={translate_model(k): v for k, v in MODEL_COLORS.items()},
     labels={
-        "Maximum_Drawdown": "Maximum Drawdown (EUR)",
-        "Model": "Forecasting Method"
+        "Maximum_Drawdown": t('perf_17'),
+        "Model_Display": t('perf_11')
     }
 )
 
@@ -382,17 +369,17 @@ fig.update_layout(
 
 fig.update_yaxes(
     categoryorder="array",
-    categoryarray=drawdown_df["Model"].tolist()
+    categoryarray=drawdown_df["Model_Display"].tolist()
 )
 
 st.plotly_chart(
     fig,
-    use_container_width=True
+    width="stretch"
 )
 
 
 # Drawdown over time
-st.markdown("#### Drawdown over Time")
+st.markdown(t('perf_18'))
 
 drawdown_daily = filtered_daily.copy()
 
@@ -413,16 +400,19 @@ drawdown_daily["Drawdown"] = (
     - drawdown_daily["Running_Peak"]
 )
 
+drawdown_daily = drawdown_daily.copy()
+drawdown_daily["Model_Display"] = drawdown_daily["Model"].map(translate_model)
+
 fig = px.line(
     drawdown_daily,
     x="Date",
     y="Drawdown",
-    color="Model",
-    color_discrete_map=MODEL_COLORS,
+    color="Model_Display",
+    color_discrete_map={translate_model(k): v for k, v in MODEL_COLORS.items()},
     labels={
-        "Date": "Delivery Date",
-        "Drawdown": "Drawdown (EUR)",
-        "Model": "Forecasting Method"
+        "Date": t('perf_19'),
+        "Drawdown": t('perf_20'),
+        "Model_Display": t('perf_11')
     }
 )
 
@@ -434,19 +424,18 @@ fig.update_layout(
 
 st.plotly_chart(
     fig,
-    use_container_width=True
+    width="stretch"
 )
 
 st.caption(
-    "Drawdown is measured in absolute EUR based on cumulative "
-    "daily trading profit, not portfolio equity."
+    t('perf_56')
 )
 
 st.divider()
 
 
 # Profitable days analysis
-st.subheader("Trading Profitability")
+st.subheader(t('perf_21'))
 
 profitability_df = filtered_annual[
     [
@@ -463,27 +452,30 @@ profitability_df = filtered_annual[
 
 profitability_df["Trading_Result"] = (
     profitability_df["Trading_Result"].map({
-        "Profitable_Days": "Profitable",
-        "Loss_Making_Days": "Loss-making",
-        "Zero_Profit_Days": "Break-even"
+        "Profitable_Days": t('perf_22'),
+        "Loss_Making_Days": t('perf_23'),
+        "Zero_Profit_Days": t('perf_24')
     })
 )
 
+profitability_df = profitability_df.copy()
+profitability_df["Model_Display"] = profitability_df["Model"].map(translate_model)
+
 fig = px.bar(
     profitability_df,
-    x="Model",
+    x="Model_Display",
     y="Number_of_Days",
     color="Trading_Result",
     barmode="stack",
     color_discrete_map={
-        "Profitable": "#16A34A",
-        "Loss-making": "#DC2626",
-        "Break-even": "#94A3B8"
+        t('perf_22'): "#16A34A",
+        t('perf_23'): "#DC2626",
+        t('perf_24'): "#94A3B8"
     },
     labels={
-        "Model": "Forecasting Method",
-        "Number_of_Days": "Number of Trading Days",
-        "Trading_Result": "Trading Result"
+        "Model_Display": t('perf_11'),
+        "Number_of_Days": t('perf_25'),
+        "Trading_Result": t('perf_26')
     }
 )
 
@@ -494,30 +486,31 @@ fig.update_layout(
 
 st.plotly_chart(
     fig,
-    use_container_width=True
+    width="stretch"
 )
 
 st.divider()
 
 
 # Risk-return trade-off
-st.subheader("Risk-Return Trade-off")
+st.subheader(t('perf_27'))
 
 risk_metric = st.selectbox(
-    "Select Risk Metric",
+    t('perf_28'),
     options=[
         "Maximum_Drawdown",
         "Daily_Profit_Std"
     ],
     format_func=lambda value: {
-        "Maximum_Drawdown": "Maximum Drawdown",
-        "Daily_Profit_Std": "Daily Profit Standard Deviation"
-    }[value]
+        "Maximum_Drawdown": t('perf_16'),
+        "Daily_Profit_Std": t('perf_29')
+    }[value],
+    key="performance_risk_metric"
 )
 
 risk_labels = {
-    "Maximum_Drawdown": "Maximum Drawdown (EUR)",
-    "Daily_Profit_Std": "Daily Profit Standard Deviation (EUR)"
+    "Maximum_Drawdown": t('perf_17'),
+    "Daily_Profit_Std": t('perf_30')
 }
 
 risk_df = filtered_annual.copy()
@@ -554,30 +547,36 @@ for _, candidate in risk_df.iterrows():
 
 risk_df["Pareto_Status"] = risk_df["Model"].apply(
     lambda model: (
-        "Non-dominated"
+        t('perf_31')
         if model in pareto_models
-        else "Dominated"
+        else t('perf_32')
     )
 )
+
+risk_df = risk_df.copy()
+risk_df["Model_Display"] = risk_df["Model"].map(translate_model)
 
 fig = px.scatter(
     risk_df,
     x=risk_metric,
     y="Annual_Profit_Million",
     color="Pareto_Status",
-    text="Model",
+    text="Model_Display",
     hover_data=[
         "Profit_Capture_Ratio",
         "Profitable_Days_Ratio"
     ],
     color_discrete_map={
-        "Non-dominated": "#16A34A",
-        "Dominated": "#94A3B8"
+        t('perf_31'): "#16A34A",
+        t('perf_32'): "#94A3B8"
     },
     labels={
         risk_metric: risk_labels[risk_metric],
-        "Annual_Profit_Million": "Annual Net Profit (Million EUR)",
-        "Pareto_Status": "Strategy Status"
+        "Annual_Profit_Million": t('perf_33'),
+        "Model_Display": t("perf_11"),
+        "Profit_Capture_Ratio": t("perf_10"),
+        "Profitable_Days_Ratio": t("perf_41"),
+        "Pareto_Status": t('perf_34')
     }
 )
 
@@ -599,7 +598,7 @@ if len(pareto_df) > 1:
             x=pareto_df[risk_metric],
             y=pareto_df["Annual_Profit_Million"],
             mode="lines",
-            name="Pareto Frontier",
+            name=t('perf_35'),
             line=dict(
                 color="#16A34A",
                 dash="dash",
@@ -616,25 +615,23 @@ fig.update_layout(
 
 st.plotly_chart(
     fig,
-    use_container_width=True
+    width="stretch"
 )
 
 st.markdown(
-    "**Non-dominated strategies:** "
-    + ", ".join(pareto_models)
+    t('perf_36')
+    + ", ".join(map(translate_model, pareto_models))
 )
 
 st.caption(
-    "Non-dominated strategies are identified by maximizing "
-    "annual profit and minimizing the selected risk metric "
-    "among the currently selected forecasting methods."
+    t('perf_57')
 )
 
 st.divider()
 
 
 # Overall performance comparison
-st.subheader("Overall Performance Comparison")
+st.subheader(t('perf_37'))
 
 display_columns = [
     "Model",
@@ -654,51 +651,55 @@ display_df = filtered_annual[
     ascending=False
 )
 
+display_local = display_df.copy()
+display_local["Model"] = display_local["Model"].map(translate_model)
+
 st.dataframe(
-    display_df,
+    display_local,
     hide_index=True,
-    use_container_width=True,
+    width="stretch",
     column_config={
+        "Model": st.column_config.TextColumn(t("perf_11")),
         "Annual_Net_Profit":
             st.column_config.NumberColumn(
-                "Annual Net Profit (EUR)",
+                t('perf_38'),
                 format="%.2f"
             ),
         "Average_Daily_Profit":
             st.column_config.NumberColumn(
-                "Average Daily Profit (EUR)",
+                t('perf_39'),
                 format="%.2f"
             ),
         "Daily_Profit_Std":
             st.column_config.NumberColumn(
-                "Daily Profit Std (EUR)",
+                t('perf_40'),
                 format="%.2f"
             ),
         "Profitable_Days_Ratio":
             st.column_config.NumberColumn(
-                "Profitable Days (%)",
+                t('perf_41'),
                 format="%.2f"
             ),
         "Maximum_Drawdown":
             st.column_config.NumberColumn(
-                "Maximum Drawdown (EUR)",
+                t('perf_17'),
                 format="%.2f"
             ),
         "Profit_Capture_Ratio":
             st.column_config.NumberColumn(
-                "Profit Capture (%)",
+                t('perf_42'),
                 format="%.2f"
             ),
         "Opportunity_Loss":
             st.column_config.NumberColumn(
-                "Opportunity Loss (EUR)",
+                t('perf_43'),
                 format="%.2f"
             )
     }
 )
 
 st.download_button(
-    label="Download Performance Results",
+    label=t('perf_44'),
     data=display_df.to_csv(
         index=False
     ).encode("utf-8"),
@@ -710,9 +711,9 @@ st.divider()
 
 
 # Metric definitions
-st.subheader("Performance Evaluation Methodology")
+st.subheader(t('perf_45'))
 
-with st.expander("Profit Capture Ratio"):
+with st.expander(t('perf_09')):
 
     st.latex(
         r"""
@@ -727,13 +728,10 @@ with st.expander("Profit Capture Ratio"):
     )
 
     st.markdown(
-        """
-        The percentage of theoretical maximum trading
-        profit captured by a forecast-based strategy.
-        """
+        t('perf_58')
     )
 
-with st.expander("Opportunity Loss"):
+with st.expander(t('perf_12')):
 
     st.latex(
         r"""
@@ -745,13 +743,10 @@ with st.expander("Opportunity Loss"):
     )
 
     st.markdown(
-        """
-        The difference between theoretical maximum profit
-        and realized trading profit.
-        """
+        t('perf_59')
     )
 
-with st.expander("Maximum Drawdown"):
+with st.expander(t('perf_16')):
 
     st.latex(
         r"""
@@ -771,13 +766,10 @@ with st.expander("Maximum Drawdown"):
     )
 
     st.markdown(
-        """
-        The largest peak-to-trough decline in cumulative
-        daily trading profit, measured in absolute EUR.
-        """
+        t('perf_60')
     )
 
-with st.expander("Profitable Days Ratio"):
+with st.expander(t('perf_46')):
 
     st.latex(
         r"""
@@ -790,30 +782,14 @@ with st.expander("Profitable Days Ratio"):
         """
     )
 
-with st.expander("Risk-Return Pareto Analysis"):
+with st.expander(t('perf_47')):
 
     st.markdown(
-        """
-        A strategy is non-dominated if no other selected
-        strategy provides both higher or equal annual
-        profit and lower or equal risk, with at least
-        one strict improvement.
-
-        The Pareto frontier highlights strategies offering
-        different trade-offs between profitability and risk.
-        """
+        t('perf_61')
     )
 
-with st.expander("Analysis Limitations"):
+with st.expander(t('perf_48')):
 
     st.markdown(
-        """
-        - Results are based on one historical test year.
-        - Simulated profits are not actual investment returns.
-        - Maximum drawdown uses daily cumulative profits.
-        - Capital investment and financing costs are excluded.
-        - Additional market participation costs are excluded.
-        - Historical performance does not guarantee
-          future profitability.
-        """
+        t('perf_62')
     )

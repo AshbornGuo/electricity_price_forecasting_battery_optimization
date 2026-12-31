@@ -15,6 +15,8 @@ import pandas as pd
 import plotly.express as px
 import plotly.graph_objects as go
 
+from dashboard.translations import t, translate_model
+
 
 # Project paths
 ROOT = Path(__file__).resolve().parents[1]
@@ -65,55 +67,48 @@ MODEL_COLORS = {
 
 
 # Page title
-st.title("Trading Backtesting")
+st.title(t('bt_trading_backtesting'))
 
 st.caption(
-    "Netherlands | Day-ahead Market | January–December 2025"
+    t('bt_netherlands_day_ahead_market_january_december_2025')
 )
 
 st.markdown(
-    """
-    Explore historical battery arbitrage performance
-    across different electricity price forecasting methods.
-
-    Daily dispatch decisions are optimized using predicted
-    electricity prices and evaluated using actual market
-    prices.
-    """
+    t('bt_76')
 )
 
 st.divider()
 
 
 # Backtesting configuration
-st.subheader("Backtesting Configuration")
+st.subheader(t('bt_backtesting_configuration'))
 
 col1, col2, col3, col4 = st.columns(4)
 
-col1.metric("Trading Days", "365")
+col1.metric(t('bt_trading_days'), "365")
 
-col2.metric("Battery Capacity", "100 MWh")
+col2.metric(t('bt_battery_capacity'), "100 MWh")
 
-col3.metric("Maximum Power", "25 MW")
+col3.metric(t('bt_maximum_power'), "25 MW")
 
-col4.metric("Optimization Runs", "3,285")
+col4.metric(t('bt_optimization_runs'), "3,285")
 
-with st.expander("Battery Parameters and Assumptions"):
+with st.expander(t('bt_battery_parameters_and_assumptions')):
 
     config_df = pd.DataFrame({
-        "Parameter": [
-            "Energy Capacity",
-            "Minimum Energy",
-            "Maximum Charging Power",
-            "Maximum Discharging Power",
-            "Charging Efficiency",
-            "Discharging Efficiency",
-            "Initial Energy",
-            "Terminal Energy",
-            "Degradation Cost",
-            "Time Resolution"
+        t("bt_parameter"): [
+            t('bt_energy_capacity'),
+            t('bt_minimum_energy'),
+            t('bt_maximum_charging_power'),
+            t('bt_maximum_discharging_power'),
+            t('bt_charging_efficiency'),
+            t('bt_discharging_efficiency'),
+            t('bt_initial_energy'),
+            t('bt_terminal_energy'),
+            t('bt_degradation_cost'),
+            t('bt_time_resolution')
         ],
-        "Value": [
+        t("bt_value"): [
             "100 MWh",
             "0 MWh",
             "25 MW",
@@ -122,37 +117,33 @@ with st.expander("Battery Parameters and Assumptions"):
             "95%",
             "50 MWh",
             "50 MWh",
-            "5 EUR/MWh",
-            "1 hour"
+            t('bt_5_eur_mwh'),
+            t('bt_1_hour')
         ]
     })
 
     st.dataframe(
         config_df,
         hide_index=True,
-        use_container_width=True
+        width="stretch"
     )
 
     st.markdown(
-        """
-        Each delivery day is optimized independently,
-        with identical initial and terminal energy levels.
-
-        All forecasting methods use the same battery
-        configuration and optimization constraints.
-        """
+        t('bt_77')
     )
 
 st.divider()
 
 
 # Annual trading summary
-st.subheader("Annual Trading Summary")
+st.subheader(t('bt_annual_trading_summary'))
 
 selected_model = st.selectbox(
-    "Select Forecasting Method",
+    t('bt_select_forecasting_method'),
     options=models,
-    index=models.index("SARIMAX")
+    index=models.index("SARIMAX"),
+    format_func=translate_model,
+    key="bt_annual_model"
 )
 
 selected_result = annual_df.loc[
@@ -172,39 +163,38 @@ profit_improvement = (
 col1, col2, col3, col4 = st.columns(4)
 
 col1.metric(
-    "Annual Net Profit",
+    t('bt_annual_net_profit'),
     f"€{selected_result['Annual_Net_Profit']:,.2f}",
-    f"{profit_improvement:+.2f}% vs Daily Naive"
+    f"{profit_improvement:+.2f}% {t('vs_daily_naive')}"
 )
 
 col2.metric(
-    "Average Daily Profit",
+    t('bt_average_daily_profit'),
     f"€{selected_result['Average_Daily_Profit']:,.2f}"
 )
 
 col3.metric(
-    "Profit Capture Ratio",
+    t('bt_profit_capture_ratio'),
     f"{selected_result['Profit_Capture_Ratio']:.2f}%"
 )
 
 col4.metric(
-    "Profitable Days",
+    t('bt_profitable_days_ratio'),
     f"{selected_result['Profitable_Days_Ratio']:.2f}%"
 )
 
 st.caption(
-    "Perfect Foresight is a theoretical benchmark "
-    "rather than a deployable forecasting strategy."
+    t('bt_perfect_foresight_is_a_theoretical_benchmark_rather_than_a_deployable_forecasting_strategy')
 )
 
 st.divider()
 
 
 # Model selection for comparative analysis
-st.subheader("Trading Performance Comparison")
+st.subheader(t('bt_trading_performance_comparison'))
 
 selected_models = st.multiselect(
-    "Select Models for Comparison",
+    t('bt_select_models_for_comparison'),
     options=models,
     default=[
         "Perfect Foresight",
@@ -212,12 +202,14 @@ selected_models = st.multiselect(
         "LightGBM",
         "Random Forest",
         "Daily Naive"
-    ]
+    ],
+    format_func=translate_model,
+    key="bt_comparison_models"
 )
 
 if not selected_models:
 
-    st.info("Please select at least one model.")
+    st.info(t('bt_please_select_at_least_one_model'))
 
     st.stop()
 
@@ -228,7 +220,7 @@ comparison_df = daily_df.loc[
 
 
 # Cumulative trading profit
-st.markdown("#### Cumulative Trading Profit")
+st.markdown(t('bt_cumulative_trading_profit'))
 
 comparison_df["Cumulative_Profit"] = (
     comparison_df.groupby("Model")[
@@ -236,16 +228,18 @@ comparison_df["Cumulative_Profit"] = (
     ].cumsum()
 )
 
+comparison_df["Model_Display"] = comparison_df["Model"].apply(translate_model)
+
 fig = px.line(
     comparison_df,
     x="Date",
     y="Cumulative_Profit",
-    color="Model",
-    color_discrete_map=MODEL_COLORS,
+    color="Model_Display",
+    color_discrete_map={translate_model(k): v for k, v in MODEL_COLORS.items()},
     labels={
-        "Date": "Delivery Date",
-        "Cumulative_Profit": "Cumulative Net Profit (EUR)",
-        "Model": "Forecasting Method"
+        "Date": t('bt_delivery_date'),
+        "Cumulative_Profit": t('bt_cumulative_net_profit_eur'),
+        "Model_Display": t('bt_forecasting_method')
     }
 )
 
@@ -262,17 +256,16 @@ fig.update_yaxes(
 
 st.plotly_chart(
     fig,
-    use_container_width=True
+    width="stretch"
 )
 
 st.caption(
-    "Cumulative profit is calculated by summing "
-    "daily realized net trading profits."
+    t('bt_cumulative_profit_is_calculated_by_summing_daily_realized_net_trading_profits')
 )
 
 
 # Annual trading profit comparison
-st.markdown("#### Annual Trading Profit")
+st.markdown(t('bt_annual_trading_profit'))
 
 annual_comparison = annual_df.loc[
     annual_df["Model"].isin(selected_models)
@@ -285,17 +278,19 @@ annual_comparison["Profit_Million"] = (
     annual_comparison["Annual_Net_Profit"] / 1e6
 )
 
+annual_comparison["Model_Display"] = annual_comparison["Model"].apply(translate_model)
+
 fig = px.bar(
     annual_comparison,
     x="Profit_Million",
-    y="Model",
-    color="Model",
+    y="Model_Display",
+    color="Model_Display",
     orientation="h",
     text="Profit_Million",
-    color_discrete_map=MODEL_COLORS,
+    color_discrete_map={translate_model(k): v for k, v in MODEL_COLORS.items()},
     labels={
-        "Profit_Million": "Annual Net Profit (Million EUR)",
-        "Model": "Forecasting Method"
+        "Profit_Million": t('bt_annual_net_profit_million_eur'),
+        "Model_Display": t('bt_forecasting_method')
     }
 )
 
@@ -313,19 +308,19 @@ fig.update_layout(
 
 fig.update_yaxes(
     categoryorder="array",
-    categoryarray=annual_comparison["Model"].tolist()
+    categoryarray=annual_comparison["Model_Display"].tolist()
 )
 
 st.plotly_chart(
     fig,
-    use_container_width=True
+    width="stretch"
 )
 
 st.divider()
 
 
 # Monthly trading performance
-st.subheader("Monthly Trading Performance")
+st.subheader(t('bt_monthly_trading_performance'))
 
 comparison_df["Month"] = (
     comparison_df["Date"]
@@ -340,17 +335,19 @@ monthly_df = (
     )["Realized_Profit"].sum()
 )
 
+monthly_df["Model_Display"] = monthly_df["Model"].apply(translate_model)
+
 fig = px.bar(
     monthly_df,
     x="Month",
     y="Realized_Profit",
-    color="Model",
+    color="Model_Display",
     barmode="group",
-    color_discrete_map=MODEL_COLORS,
+    color_discrete_map={translate_model(k): v for k, v in MODEL_COLORS.items()},
     labels={
-        "Month": "Delivery Month",
-        "Realized_Profit": "Monthly Net Profit (EUR)",
-        "Model": "Forecasting Method"
+        "Month": t('bt_delivery_month'),
+        "Realized_Profit": t('bt_monthly_net_profit_eur'),
+        "Model_Display": t('bt_forecasting_method')
     }
 )
 
@@ -367,12 +364,12 @@ fig.update_yaxes(
 
 st.plotly_chart(
     fig,
-    use_container_width=True
+    width="stretch"
 )
 
 
 # Monthly profit table
-with st.expander("Monthly Trading Profit Table"):
+with st.expander(t('bt_monthly_trading_profit_table')):
 
     monthly_table = monthly_df.pivot(
         index="Month",
@@ -381,36 +378,39 @@ with st.expander("Monthly Trading Profit Table"):
     )
 
     st.dataframe(
-        monthly_table.round(2),
-        use_container_width=True
+        monthly_table.rename(columns=translate_model).rename_axis(t("bt_month")).round(2),
+        width="stretch"
     )
 
 st.divider()
 
 
 # Daily trading performance
-st.subheader("Daily Trading Performance")
+st.subheader(t('bt_daily_trading_performance'))
 
 col1, col2 = st.columns(2)
 
 with col1:
 
     daily_model = st.selectbox(
-        "Select Model for Daily Analysis",
+        t('bt_select_model_for_daily_analysis'),
         options=models,
-        index=models.index("SARIMAX")
+        index=models.index("SARIMAX"),
+        format_func=translate_model,
+        key="bt_daily_model"
     )
 
 with col2:
 
     selected_dates = st.date_input(
-        "Trading Date Range",
+        t('bt_trading_date_range'),
         value=(
             date(2025, 1, 1),
             date(2025, 1, 31)
         ),
         min_value=date(2025, 1, 1),
-        max_value=date(2025, 12, 31)
+        max_value=date(2025, 12, 31),
+        key="bt_dates"
     )
 
 
@@ -427,7 +427,7 @@ if len(selected_dates) == 2:
     if filtered_df.empty:
 
         st.warning(
-            "No trading results available for this period."
+            t('bt_no_trading_results_available_for_this_period')
         )
 
     else:
@@ -452,22 +452,22 @@ if len(selected_dates) == 2:
         col1, col2, col3, col4 = st.columns(4)
 
         col1.metric(
-            "Period Net Profit",
+            t('bt_period_net_profit'),
             f"€{period_profit:,.2f}"
         )
 
         col2.metric(
-            "Perfect Foresight Profit",
+            t('bt_perfect_foresight_profit'),
             f"€{period_pf_profit:,.2f}"
         )
 
         col3.metric(
-            "Profitable Days",
+            t('bt_profitable_days'),
             int(profitable_days)
         )
 
         col4.metric(
-            "Loss-making Days",
+            t('bt_loss_making_days'),
             int(loss_making_days)
         )
 
@@ -479,7 +479,7 @@ if len(selected_dates) == 2:
             go.Bar(
                 x=filtered_df["Date"],
                 y=filtered_df["Predicted_Profit"],
-                name="Predicted Profit",
+                name=t('bt_predicted_profit'),
                 marker_color="#2563EB"
             )
         )
@@ -488,7 +488,7 @@ if len(selected_dates) == 2:
             go.Bar(
                 x=filtered_df["Date"],
                 y=filtered_df["Realized_Profit"],
-                name="Realized Profit",
+                name=t('bt_realized_profit'),
                 marker_color="#16A34A"
             )
         )
@@ -497,7 +497,7 @@ if len(selected_dates) == 2:
             go.Scatter(
                 x=filtered_df["Date"],
                 y=filtered_df["Perfect_Foresight_Profit"],
-                name="Perfect Foresight",
+                name=translate_model("Perfect Foresight"),
                 mode="lines+markers",
                 line=dict(
                     color="#64748B",
@@ -516,27 +516,27 @@ if len(selected_dates) == 2:
         fig.update_layout(
             height=500,
             barmode="group",
-            xaxis_title="Delivery Date",
-            yaxis_title="Daily Net Profit (EUR)",
+            xaxis_title=t('bt_delivery_date'),
+            yaxis_title=t('bt_daily_net_profit_eur'),
             hovermode="x unified",
             legend_title_text=""
         )
 
         st.plotly_chart(
             fig,
-            use_container_width=True
+            width="stretch"
         )
 
 
         # Daily trading profit distribution
-        st.markdown("#### Daily Realized Profit")
+        st.markdown(t('bt_daily_realized_profit'))
 
         filtered_df["Trading_Result"] = (
             filtered_df["Realized_Profit"].apply(
                 lambda value: (
-                    "Profitable" if value > 0
-                    else "Loss-making" if value < 0
-                    else "Break-even"
+                    t('bt_profitable') if value > 0
+                    else t('bt_loss_making') if value < 0
+                    else t('bt_break_even')
                 )
             )
         )
@@ -547,14 +547,14 @@ if len(selected_dates) == 2:
             y="Realized_Profit",
             color="Trading_Result",
             color_discrete_map={
-                "Profitable": "#16A34A",
-                "Loss-making": "#DC2626",
-                "Break-even": "#94A3B8"
+                t('bt_profitable'): "#16A34A",
+                t('bt_loss_making'): "#DC2626",
+                t('bt_break_even'): "#94A3B8"
             },
             labels={
-                "Date": "Delivery Date",
-                "Realized_Profit": "Realized Net Profit (EUR)",
-                "Trading_Result": "Trading Result"
+                "Date": t('bt_delivery_date'),
+                "Realized_Profit": t('bt_realized_net_profit_eur'),
+                "Trading_Result": t('bt_trading_result')
             }
         )
 
@@ -566,14 +566,14 @@ if len(selected_dates) == 2:
 
         st.plotly_chart(
             fig,
-            use_container_width=True
+            width="stretch"
         )
 
         st.divider()
 
 
         # Detailed backtesting records
-        st.subheader("Detailed Backtesting Results")
+        st.subheader(t('bt_detailed_backtesting_results'))
 
         display_columns = [
             "Date",
@@ -598,13 +598,14 @@ if len(selected_dates) == 2:
         )
 
         st.dataframe(
-            display_df.round(2),
+            display_df.assign(Model=display_df["Model"].apply(translate_model)).round(2),
+            column_config={'Date': t('bt_delivery_date'), 'Model': t('bt_model'), 'Predicted_Profit': t('bt_predicted_profit'), 'Realized_Profit': t('bt_realized_profit'), 'Perfect_Foresight_Profit': t('bt_perfect_foresight_profit'), 'Opportunity_Loss': t('bt_opportunity_loss'), 'Profit_Capture_Ratio': t('bt_profit_capture_ratio'), 'Charged_Energy': t('bt_charged_energy_mwh'), 'Discharged_Energy': t('bt_discharged_energy_mwh'), 'Degradation_Cost': t('bt_degradation_cost_eur'), 'Solving_Time_Seconds': t('bt_solving_time_s')},
             hide_index=True,
-            use_container_width=True
+            width="stretch"
         )
 
         st.download_button(
-            label="Download Selected Backtesting Results",
+            label=t('bt_download_selected_backtesting_results'),
             data=display_df.to_csv(
                 index=False
             ).encode("utf-8"),
@@ -617,41 +618,24 @@ if len(selected_dates) == 2:
 
 else:
 
-    st.info("Please select a complete date range.")
+    st.info(t('bt_please_select_a_complete_date_range'))
 
 
 st.divider()
 
 
 # Backtesting methodology
-st.subheader("Backtesting Methodology")
+st.subheader(t('bt_backtesting_methodology'))
 
-with st.expander("Daily Trading Simulation"):
+with st.expander(t('bt_daily_trading_simulation')):
 
     st.markdown(
-        """
-        1. Extract predicted electricity prices for each
-           delivery day.
-
-        2. Optimize battery charging and discharging
-           schedules using the predicted prices.
-
-        3. Keep the optimized dispatch decisions fixed.
-
-        4. Calculate realized trading profits using
-           actual electricity prices.
-
-        5. Optimize the same battery model using actual
-           prices to obtain the Perfect Foresight benchmark.
-
-        6. Repeat the procedure for all delivery days
-           and forecasting methods.
-        """
+        t('bt_78')
     )
 
-with st.expander("Economic Evaluation"):
+with st.expander(t('bt_economic_evaluation')):
 
-    st.markdown("**Realized Net Profit**")
+    st.markdown(t('bt_realized_net_profit'))
 
     st.latex(
         r"""
@@ -667,7 +651,7 @@ with st.expander("Economic Evaluation"):
         """
     )
 
-    st.markdown("**Opportunity Loss**")
+    st.markdown(t('bt_opportunity_loss'))
 
     st.latex(
         r"""
@@ -677,7 +661,7 @@ with st.expander("Economic Evaluation"):
         """
     )
 
-    st.markdown("**Annual Profit Capture Ratio**")
+    st.markdown(t('bt_annual_profit_capture_ratio'))
 
     st.latex(
         r"""
@@ -691,21 +675,8 @@ with st.expander("Economic Evaluation"):
         """
     )
 
-with st.expander("Backtesting Assumptions and Limitations"):
+with st.expander(t('bt_backtesting_assumptions_and_limitations')):
 
     st.markdown(
-        """
-        - Historical simulation rather than live trading.
-        - Fixed battery technical and economic parameters.
-        - Independent daily optimization.
-        - Identical initial and terminal energy levels.
-        - Full execution at historical market prices.
-        - No market impact or liquidity constraints.
-        - No capital investment or financing costs.
-        - No additional grid fees or market participation costs.
-        - Hourly representation of electricity prices,
-          including aggregated 15-minute prices in late 2025.
-        - Perfect Foresight is a theoretical upper bound
-          under the same operating constraints.
-        """
+        t('bt_79')
     )

@@ -2,7 +2,8 @@
 Electricity Trading and Battery Optimization Dashboard
 
 Main application entry point responsible for global
-configuration, styling, and multipage navigation.
+configuration, styling, language selection, and
+multipage navigation.
 """
 
 from pathlib import Path
@@ -10,6 +11,7 @@ from pathlib import Path
 import streamlit as st
 
 from dashboard.styles import apply_custom_styles
+from dashboard.translations import t, get_language
 
 
 # Asset paths
@@ -17,12 +19,18 @@ ROOT = Path(__file__).resolve().parent
 ASSETS = ROOT / "assets"
 
 PROFILE_PATH = ASSETS / "profile.jpg"
-CV_PATH = ASSETS / "Jialiang_Guo_CV.pdf"
+CV_EN_PATH = ASSETS / "Jialiang_Guo_CV.pdf"
+CV_ZH_PATH = ASSETS / "Jialiang_Guo_CV_CN.pdf"
+
+
+# Initialize language
+if "language" not in st.session_state:
+    st.session_state.language = "en"
 
 
 # Global page configuration
 st.set_page_config(
-    page_title="Electricity Trading & Battery Optimization",
+    page_title=t("app_title"),
     page_icon="⚡",
     layout="wide",
     initial_sidebar_state="expanded"
@@ -33,37 +41,56 @@ st.set_page_config(
 apply_custom_styles()
 
 
+# Language selection
+with st.sidebar:
+
+    st.radio(
+        "Language / 语言",
+        options=["en", "zh"],
+        format_func=lambda x: {
+            "en": "English",
+            "zh": "中文"
+        }[x],
+        key="language",
+        horizontal=True
+    )
+
+
 # Dashboard pages
 pages = [
     st.Page(
         "dashboard/overview.py",
-        title="Project Overview",
+        title=t("overview"),
         icon=":material/home:",
         default=True
     ),
 
     st.Page(
         "dashboard/forecasting.py",
-        title="Price Forecasting",
-        icon=":material/show_chart:"
+        title=t("forecasting"),
+        icon=":material/show_chart:",
+        url_path="forecasting"
     ),
 
     st.Page(
         "dashboard/optimization.py",
-        title="Battery Optimization",
-        icon=":material/battery_charging_full:"
+        title=t("optimization"),
+        icon=":material/battery_charging_full:",
+        url_path="optimization"
     ),
 
     st.Page(
         "dashboard/backtesting.py",
-        title="Trading Backtesting",
-        icon=":material/account_balance_wallet:"
+        title=t("backtesting"),
+        icon=":material/account_balance_wallet:",
+        url_path="backtesting"
     ),
 
     st.Page(
         "dashboard/performance.py",
-        title="Performance Analysis",
-        icon=":material/analytics:"
+        title=t("performance"),
+        icon=":material/analytics:",
+        url_path="performance"
     )
 ]
 
@@ -71,32 +98,30 @@ pages = [
 # Sidebar information
 with st.sidebar:
 
-    st.title("⚡ Energy Trading")
+    st.title(t("sidebar_title"))
 
-    st.caption(
-        "Predict-then-Optimize Framework"
-    )
+    st.caption(t("framework"))
 
     st.divider()
 
-    st.markdown("#### Project Information")
+    st.markdown(f"#### {t('project_information')}")
 
     st.markdown(
-        """
-        **Market:** Netherlands
+        f"""
+        **{t('market')}:** {t('netherlands')}
 
-        **Dataset:** 2022–2025
+        **{t('dataset')}:** 2022–2025
 
-        **Test Period:** 2025
+        **{t('test_period')}:** 2025
 
-        **Optimization:** MILP
+        **{t('optimization_method')}:** MILP
         """
     )
 
     st.divider()
 
     # Developer information
-    st.markdown("#### About the Developer")
+    st.markdown(f"#### {t('about_developer')}")
 
     if PROFILE_PATH.exists():
 
@@ -109,13 +134,13 @@ with st.sidebar:
             )
 
     st.markdown(
-        """
+        f"""
         <div style="text-align: center;">
             <h3 style="margin-bottom: 4px;">
-                Jialiang Guo
+                {t('developer_name')}
             </h3>
             <p style="color: #CBD5E1; font-size: 14px;">
-                AI & Optimisation Engineer
+                {t('developer_title')}
             </p>
         </div>
         """,
@@ -123,25 +148,31 @@ with st.sidebar:
     )
 
     st.link_button(
-        "GitHub Repository",
+        t("github"),
         "https://github.com/AshbornGuo/electricity_price_forecasting_battery_optimization",
         icon=":material/code:",
         width="stretch"
     )
 
     st.link_button(
-        "LinkedIn Profile",
+        t("linkedin"),
         "https://www.linkedin.com/in/jialiang-guo-a30a20322/",
         icon=":material/person:",
         width="stretch"
     )
 
-    if CV_PATH.exists():
+    # Select CV according to language
+    if get_language() == "zh" and CV_ZH_PATH.exists():
+        cv_path = CV_ZH_PATH
+    else:
+        cv_path = CV_EN_PATH
+
+    if cv_path.exists():
 
         st.download_button(
-            label="Download CV (PDF)",
-            data=CV_PATH.read_bytes(),
-            file_name="Jialiang_Guo_CV.pdf",
+            label=t("download_cv"),
+            data=cv_path.read_bytes(),
+            file_name=cv_path.name,
             mime="application/pdf",
             icon=":material/download:",
             width="stretch"
@@ -149,7 +180,7 @@ with st.sidebar:
 
     st.divider()
 
-    st.caption("Version 1.1")
+    st.caption(f"{t('version')} 1.3")
 
 
 # Application navigation

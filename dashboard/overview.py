@@ -1,9 +1,10 @@
+
 """
 Project Overview Page
 
 This module presents the project objectives, system
 architecture, key performance indicators, and annual
-trading performance.
+trading performance with bilingual support.
 """
 
 from pathlib import Path
@@ -11,6 +12,8 @@ from pathlib import Path
 import streamlit as st
 import pandas as pd
 import plotly.express as px
+
+from dashboard.translations import t, translate_model
 
 
 # Project paths
@@ -63,66 +66,60 @@ profit_improvement = (
 
 
 # Page title
-st.title("Electricity Trading & Battery Optimization")
+st.title(t("app_title"))
 
 st.caption(
-    "Netherlands | Day-ahead Market | 2022–2025"
+    t("overview_caption")
 )
 
 st.markdown(
-    """
-    An end-to-end predict-then-optimize framework combining
-    electricity price forecasting, mathematical optimization,
-    and historical trading simulation to support battery
-    energy storage operations.
-    """
+    t("overview_description")
 )
 
 st.divider()
 
 
 # Key performance indicators
-st.subheader("Key Results")
+st.subheader(t("key_results"))
 
 col1, col2, col3, col4 = st.columns(4)
 
 col1.metric(
-    "Best Annual Simulated Profit",
+    t("best_annual_profit"),
     f"€{best_trading['Annual_Net_Profit'] / 1e6:.2f}M",
-    f"{profit_improvement:.2f}% vs Daily Naive"
+    f"{profit_improvement:.2f}% {t('vs_daily_naive')}"
 )
 
 col2.metric(
-    "Profit Capture Ratio",
+    t("profit_capture_ratio"),
     f"{best_trading['Profit_Capture_Ratio']:.2f}%"
 )
 
 col3.metric(
-    "Best Forecast MAE",
+    t("best_forecast_mae"),
     f"{best_forecast['MAE']:.2f} EUR/MWh",
-    f"-{best_forecast['MAE_Improvement_Percent']:.2f}% error",
+    f"-{best_forecast['MAE_Improvement_Percent']:.2f}% {t('error')}",
     delta_color="inverse"
 )
 
 col4.metric(
-    "Forecasting Methods",
+    t("forecasting_methods"),
     len(forecast_df)
 )
 
 st.caption(
-    "Results are based on historical simulations "
-    "using the independent 2025 test dataset."
+    t("results_caption")
 )
 
 st.divider()
 
 
 # Project architecture
-st.subheader("System Architecture")
+st.subheader(t("system_architecture"))
 
 st.graphviz_chart(
-    """
-    digraph {
+    f"""
+    digraph {{
         rankdir=LR;
         node [
             shape=box,
@@ -134,14 +131,14 @@ st.graphviz_chart(
         ];
         edge [color="#64748B"];
 
-        A [label="Data Collection\\nENTSO-E"];
-        B [label="Data Processing\\nFeature Engineering"];
-        C [label="Price Forecasting\\nML & Statistical Models"];
-        D [label="Battery Optimization\\nMILP & HiGHS"];
-        E [label="Trading Backtesting\\nPerformance Analysis"];
+        A [label="{t('data_collection')}\\nENTSO-E"];
+        B [label="{t('data_processing')}\\n{t('feature_engineering')}"];
+        C [label="{t('forecasting')}\\n{t('ml_statistical_models')}"];
+        D [label="{t('optimization')}\\nMILP & HiGHS"];
+        E [label="{t('backtesting')}\\n{t('performance')}"];
 
         A -> B -> C -> D -> E;
-    }
+    }}
     """
 )
 
@@ -149,45 +146,27 @@ st.divider()
 
 
 # Project methodology
-st.subheader("Project Methodology")
+st.subheader(t("project_methodology"))
 
 col1, col2 = st.columns(2)
 
 with col1:
 
     st.markdown(
-        """
-        **Data & Forecasting**
-
-        - Dutch electricity market data from ENTSO-E
-        - Hourly electricity price forecasting
-        - Load, wind and solar generation forecasts
-        - Eight forecasting methods
-        - Expanding-window cross-validation
-        - Hyperparameter optimization
-        """
+        t("data_forecasting_methodology")
     )
 
 with col2:
 
     st.markdown(
-        """
-        **Optimization & Backtesting**
-
-        - Mixed-integer linear programming
-        - Optimal battery charging and discharging
-        - Battery efficiency and degradation costs
-        - Daily trading simulation
-        - Perfect Foresight benchmark
-        - Economic performance and risk analysis
-        """
+        t("optimization_backtesting_methodology")
     )
 
 st.divider()
 
 
 # Annual trading performance
-st.subheader("Annual Trading Performance")
+st.subheader(t("annual_trading_performance"))
 
 plot_df = profit_df.sort_values(
     "Annual_Net_Profit",
@@ -198,28 +177,35 @@ plot_df["Profit_Million"] = (
     plot_df["Annual_Net_Profit"] / 1e6
 )
 
+# Localized model names for visualization
+plot_df["Model_Display"] = plot_df["Model"].apply(
+    translate_model
+)
+
+# Localized strategy categories
 plot_df["Category"] = plot_df["Model"].apply(
     lambda name: (
-        "Theoretical Benchmark"
+        t("theoretical_benchmark")
         if name == "Perfect Foresight"
-        else "Forecast-based Strategy"
+        else t("forecast_based_strategy")
     )
 )
 
 fig = px.bar(
     plot_df,
     x="Profit_Million",
-    y="Model",
+    y="Model_Display",
     orientation="h",
     color="Category",
     text="Profit_Million",
     color_discrete_map={
-        "Theoretical Benchmark": "#94A3B8",
-        "Forecast-based Strategy": "#2563EB"
+        t("theoretical_benchmark"): "#94A3B8",
+        t("forecast_based_strategy"): "#2563EB"
     },
     labels={
-        "Profit_Million": "Annual Net Profit (Million EUR)",
-        "Model": "Forecasting Method"
+        "Profit_Million": t("annual_net_profit_million"),
+        "Model_Display": t("forecasting_method"),
+        "Category": t("strategy_category")
     }
 )
 
@@ -237,21 +223,18 @@ fig.update_layout(
 
 st.plotly_chart(
     fig,
-    use_container_width=True
+    width="stretch"
 )
 
 st.caption(
-    "Perfect Foresight represents a theoretical upper bound "
-    "under the same battery operating constraints. "
-    "Simulated profits exclude capital investment, financing "
-    "and additional market participation costs."
+    t("perfect_foresight_caption")
 )
 
 st.divider()
 
 
 # Technology stack
-st.subheader("Technology Stack")
+st.subheader(t("technology_stack"))
 
 st.markdown(
     """
